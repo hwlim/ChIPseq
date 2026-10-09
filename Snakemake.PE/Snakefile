@@ -175,6 +175,7 @@ rule all:
 		qcDir + "/spikein.txt",
 		qcDir + "/dedupStat.html",
 		expand(sampleDir + "/{sampleName}/QC/fragLen.png", sampleName=samples.Name.tolist()),
+		expand(alignDir + "/{sampleName}/flagstat.txt", sampleName=samples.Name.tolist()),
 #		expand(sampleDir + "/{sampleName}/igv.ctr.rpm.bw", sampleName=samples.Name.tolist()),
 #		expand(sampleDir + "/{sampleName}/igv.ctr.rpsm.bw", sampleName=samples.Name.tolist()),
 #		expand(sampleDir + "/{sampleName}/igv.frag.rpm.bw", sampleName=samples.Name.tolist()),
