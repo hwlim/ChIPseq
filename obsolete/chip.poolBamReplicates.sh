@@ -72,7 +72,7 @@ assertDirExist $srcDir
 ###################################
 ## main code
 
-#Usage: ngs.concateBamFiles.sh (options) [bam1] ...
+#Usage: ngs.concatenateBamFiles.sh (options) [bam1] ...
 #Description:
 #	Concatenate bam files. No sorting
 #Options:
@@ -114,10 +114,10 @@ do
 
 	if [ "$bsub" == "TRUE" ];then
 		## Parallel processing using HPC:lsf
-		bsub -W 24:00 -n 1 "module load samtools/1.9.0; ngs.concateBamFiles.sh -o $des ${srcL[@]}"
+		bsub -W 24:00 -n 1 "module load samtools/1.9.0; ngs.concatenateBamFiles.sh -o $des ${srcL[@]}"
 	else
 		## Sequential processing
-		ngs.concateBamFiles.sh -o $des ${srcL[@]}
+		ngs.concatenateBamFiles.sh -o $des ${srcL[@]}
 	fi
 done
 
