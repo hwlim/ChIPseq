@@ -110,7 +110,7 @@ make_group_peak_yml:
 
 call_peak_group:
     cpu         : 2
-    memory      : 10000
+    memory      : 20000
     name        : "{rule}.{wildcards.groupName}"
     output      : "logs/{rule}.{wildcards.groupName}.out"
     error       : "logs/{rule}.{wildcards.groupName}.err"
