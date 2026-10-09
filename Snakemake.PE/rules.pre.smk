@@ -82,6 +82,21 @@ rule align_pe:
 
 #		alignDir=expand(alignDir+"/{sampleName}", sampleName=samples.Name.tolist()),
 
+
+rule flag_stat:
+	input:
+		alignDir + "/{sampleName}/align.sortByName.bam"
+	output:
+		alignDir + "/{sampleName}/flagstat.txt"
+	message:
+		"Getting flag statistics... [{wildcards.sampleName}]"
+	shell:
+		"""
+		module purge
+		module load ChIPseq/1.0
+		samtools flagstat {input} > {output}
+		"""
+
 def get_align_dir(bamList):
 	import os.path
 	return list(map(lambda x: os.path.dirname(x), bamList ))
