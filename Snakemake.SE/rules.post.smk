@@ -260,7 +260,7 @@ rule run_meme_motif_rand5k:
 		"""
 		module purge
 		module load MotifMEME/1.0
-		runMemeChipSingle.sh -g {genomeFa} -s 200 -p 4 -r 5000 -d ~/bin/Motif/MEME_DB/Merged_By_Lim.meme \
+		runMemeChipSingle.sh -g {genomeFa} -s 200 -p 4 -r 5000 -d ~/bin/LimLabBase/Motif/MEME_DB/Merged_By_Lim.meme \
 			-o {sampleDir}/{wildcards.sampleName}/Motif/MEME.random5k {input}
 		"""
 
