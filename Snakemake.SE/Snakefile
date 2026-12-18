@@ -1,7 +1,6 @@
 
 ## TODO:
 ## - Handling 1rpm peak cut off
-## - Handling downstream pruning for zero peaks sample
 
 
 ########################
@@ -30,6 +29,10 @@ chrom_size	= "/data/limlab/Resource/GenomeData/hg/hg38/Genome/chrom.size"
 peak_mask	= "/data/limlab/Resource/GenomeData/hg/hg38/ENCODE-blacklist.bed"
 star_index	= "/data/limlab/Resource/STAR_Index/2.7.4/hg38_allChr_v29"
 '''
+
+
+## Motif database for MEME-ChIP
+meme_db = "/data/limlab/Resource/meme_motif_db/Merged_By_Lim.meme"
 
 
 ## Other essential pameters
@@ -86,6 +89,7 @@ trimDir		= "0.Fastq.Trim"
 alignDir	= "1.1.Align"
 downsampleDir	=	"1.2.Align.downSample"
 dedupDir	=	"1.3.Align.dedup"
+qcDir		= "2.QualityControl"
 sampleDir	= "2.Samples"
 
 bigWigDir_avg="3.1.bigWig_avg"
@@ -102,6 +106,9 @@ Homer_tbp	= 0	# Homer tbp
 
 ################################
 ## Loading sample Information
+## Column count is validated first, before pandas reads the file
+include: os.environ["CHIP_SEQ_PATH"] + "/Snakemake.SE/validate.smk"
+
 import pandas as pd
 import sys
 samples = pd.read_csv(src_sampleInfo, sep="\t", comment="#", na_filter=False)
@@ -141,6 +148,8 @@ groupsChIP		= samples.Group[ ( samples.PeakMode == "factor" ) | ( samples.PeakMo
 
 rule all:
 	input:
+		qcDir + "/alignStat.txt",
+		expand(alignDir + "/{sampleName}/flagstat.txt", sampleName=samplesAll),
 		expand(sampleDir + "/{sampleName}/HomerPeak.factor/peak.exBL.1rpm.bed", sampleName=samplesFactor),
 		expand(sampleDir + "/{sampleName}/HomerPeak.histone/peak.exBL.bed", sampleName=samplesHistone),
 		expand(sampleDir + "/{sampleName}/Motif/Homer.all/homerResults.html", sampleName=samplesFactor),

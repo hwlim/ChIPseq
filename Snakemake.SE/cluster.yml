@@ -27,6 +27,11 @@ align_star:
     memory      : 40000
     walltime    : "24:00"
 
+make_align_stat_table:
+    name        : "{rule}"
+    output      : "logs/{rule}.out"
+    error       : "logs/{rule}.err"
+
 dedup_align:
     memory      : 10000
 

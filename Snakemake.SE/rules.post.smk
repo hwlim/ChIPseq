@@ -20,6 +20,10 @@ if 'robustFragLen' not in locals():
 if 'downSampleN' not in locals():
 	downSampleN = 0
 
+## For Snakefiles created before meme_db was introduced
+if 'meme_db' not in locals():
+	meme_db = os.path.expanduser("~/bin/LimLabBase/Motif/MEME_DB/Merged_By_Lim.meme")
+
 
 def get_downsample_depth(wildcards):
 	'''
@@ -244,6 +248,14 @@ rule run_homer_motif:
 		"""
 		module purge
 		module load Motif/1.0
+
+		n_loci=`cat {input} | wc -l`
+		if [ $n_loci -eq 0 ];then
+			echo -e "Warning: no peak found, creating empty file"
+			touch {output}
+			exit 0
+		fi
+
 		runHomerMotifSingle.sh -g {genome} -s 200 -p 4 -b /data/limlab/Resource/Homer.preparse \
 			-o {sampleDir}/{wildcards.sampleName}/Motif/Homer.all {input}
 		"""
@@ -260,7 +272,15 @@ rule run_meme_motif_rand5k:
 		"""
 		module purge
 		module load MotifMEME/1.0
-		runMemeChipSingle.sh -g {genomeFa} -s 200 -p 4 -r 5000 -d ~/bin/LimLabBase/Motif/MEME_DB/Merged_By_Lim.meme \
+
+		n_loci=`cat {input} | wc -l`
+		if [ $n_loci -eq 0 ];then
+			echo -e "Warning: no peak found, creating empty file"
+			touch {output}
+			exit 0
+		fi
+
+		runMemeChipSingle.sh -g {genomeFa} -s 200 -p 4 -r 5000 -d {meme_db} \
 			-o {sampleDir}/{wildcards.sampleName}/Motif/MEME.random5k {input}
 		"""
 
@@ -277,6 +297,14 @@ rule draw_peak_heatmap_factor:
 		"""
 		module purge
 		module load ChIPseq/1.0
+
+		n_loci=`cat {input.bed} | wc -l`
+		if [ $n_loci -eq 0 ];then
+			echo -e "Warning: no peak found, creating empty heatmap"
+			touch {output}
+			exit 0
+		fi
+
 		drawBigWigHeatmap.r -t {wildcards.sampleName} -m 0,0.5,2,0.5 -w 2000 -b 20 -s 3,6 \
 			-o {sampleDir}/{wildcards.sampleName}/HomerPeak.factor/heatmap.exBL.1rpm \
 			{input.bed} {input.bw}
@@ -295,6 +323,14 @@ rule draw_peak_heatmap_histone:
 		"""
 		module purge
 		module load ChIPseq/1.0
+
+		n_loci=`cat {input.bed} | wc -l`
+		if [ $n_loci -eq 0 ];then
+			echo -e "Warning: no peak found, creating empty heatmap"
+			touch {output}
+			exit 0
+		fi
+
 		drawBigWigHeatmap.r -t {wildcards.sampleName} -m 0,0.5,2,0.5 -w 10000 -b 20 -c NFR,NUC -s 3,6 \
 			-o {sampleDir}/{wildcards.sampleName}/HomerPeak.histone/heatmap.exBL \
 			{input.bed} {input.bw}

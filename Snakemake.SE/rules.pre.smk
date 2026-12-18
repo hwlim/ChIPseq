@@ -2,6 +2,9 @@
 if 'star_module' not in locals():
 	star_module="STAR/2.5"
 
+if 'qcDir' not in locals():
+	qcDir="2.QualityControl"
+
 
 rule trim_se:
 	input:
@@ -109,3 +112,37 @@ rule align_star:
 			{input}
 		"""
 
+
+
+rule flag_stat:
+	input:
+		alignDir + "/{sampleName}/align.bam"
+	output:
+		alignDir + "/{sampleName}/flagstat.txt"
+	message:
+		"Getting flag statistics... [{wildcards.sampleName}]"
+	shell:
+		"""
+		module purge
+		module load ChIPseq/1.0
+		samtools flagstat {input} > {output}
+		"""
+
+
+## Alignment statistics are read from STAR log (*.final.out) in each alignment folder
+rule make_align_stat_table:
+	input:
+		expand(alignDir + "/{sampleName}/align.bam", sampleName=samples.Name.tolist())
+	output:
+		qcDir + "/alignStat.txt"
+	params:
+		inputDir = expand(alignDir + "/{sampleName}", sampleName=samples.Name.tolist()),
+		outPrefix = lambda wildcards, output: __import__("re").sub(".txt$","", output[0])
+	message:
+		"Creating alignment stat file"
+	shell:
+		"""
+		module purge
+		module load R/4.4.0
+		star.getAlignStats.r -o {params.outPrefix} {params.inputDir}
+		"""
